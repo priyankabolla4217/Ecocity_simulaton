@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}FutureVerse – Future City Simulator{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content glass-card animate-fade-up">
+        <span class="badge-neon">NEXT-GEN URBAN SIMULATION</span>
+        <h1>Design Tomorrow's <span class="neon-blue">Smart</span> &amp; <span class="neon-purple">Eco</span> City</h1>
+        <p class="hero-subtitle">
+            Build futuristic skylines, deploy AI &amp; clean energy technologies, balance your environment,
+            and simulate urban evolution from 2026 to 2100.
+        </p>
+        <div class="hero-actions">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-neon btn-lg">🚀 Launch Simulator</a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-neon btn-lg">🚀 Start Simulation</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline btn-lg">Login to Saved City</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="about-section" id="about">
+    <h2 class="section-title">About <span class="neon-blue">FutureVerse</span></h2>
+    <div class="features-grid">
+        <div class="glass-card feature-card">
+            <div class="feature-icon">🏙️</div>
+            <h3>Interactive City Builder</h3>
+            <p>Construct Eco Houses, Neo Skyscrapers, Hospitals, Schools, Parks, Solar Plants, and Smart Roads while managing your city budget.</p>
+        </div>
+        <div class="glass-card feature-card">
+            <div class="feature-icon">🛸</div>
+            <h3>Future Technologies</h3>
+            <p>Unlock Flying Cars, Smart Traffic Lights, AI Robots, Electric Vehicles, Solar Grids, and Smart Homes to transform city metrics.</p>
+        </div>
+        <div class="glass-card feature-card">
+            <div class="feature-icon">🌿</div>
+            <h3>Environment Simulator</h3>
+            <p>Monitor real-time Air Pollution, Green Coverage, Energy Production, Water Availability, and overall Environmental Score.</p>
+        </div>
+        <div class="glass-card feature-card">
+            <div class="feature-icon">⏳</div>
+            <h3>Time Travel (2026–2100)</h3>
+            <p>Project your city's population, infrastructure growth, and ecological health across future decades with one click.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

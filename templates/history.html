@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}City History – FutureVerse{% endblock %}
+
+{% block content %}
+<section class="glass-card panel-section animate-fade-up">
+    <div class="panel-header">
+        <h2>📜 City Development History</h2>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-neon btn-sm">Back to Simulator</a>
+    </div>
+
+    {% if history_rows %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>City Name</th>
+                    <th>Action / Milestone</th>
+                    <th>Population</th>
+                    <th>Budget</th>
+                    <th>Dev Score</th>
+                    <th>Env Score</th>
+                    <th>Recorded At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in history_rows %}
+                <tr>
+                    <td><strong>{{ row.city_name }}</strong></td>
+                    <td>{{ row.action_summary }}</td>
+                    <td class="neon-blue">{{ "{:,}".format(row.population) }}</td>
+                    <td class="neon-green">${{ "{:,}".format(row.budget) }}</td>
+                    <td>{{ row.development_score }}</td>
+                    <td>{{ row.environment_score }}</td>
+                    <td>{{ row.recorded_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No city history recorded yet. Build and save a city in the simulator!</p>
+    {% endif %}
+</section>
+{% endblock %}

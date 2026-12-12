@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – FutureVerse{% endblock %}
+
+{% block content %}
+<section class="stats-grid animate-fade-up">
+    <div class="glass-card stat-card">
+        <span class="stat-label">👥 Registered Users</span>
+        <span class="stat-value neon-blue">{{ users|length }}</span>
+    </div>
+    <div class="glass-card stat-card">
+        <span class="stat-label">🏙️ Created Cities</span>
+        <span class="stat-value neon-purple">{{ stats.total_cities or 0 }}</span>
+    </div>
+    <div class="glass-card stat-card">
+        <span class="stat-label">🌍 Total Sim Population</span>
+        <span class="stat-value neon-green">{{ "{:,}".format(stats.total_population or 0) }}</span>
+    </div>
+    <div class="glass-card stat-card">
+        <span class="stat-label">⭐ Avg Dev Score</span>
+        <span class="stat-value">{{ "%.1f"|format(stats.avg_dev_score or 0) }}</span>
+    </div>
+</section>
+
+<div class="admin-grid">
+    <!-- Manage Buildings -->
+    <section class="glass-card panel-section">
+        <h2>🏗️ Add New Building Type</h2>
+        <form method="POST" action="{{ url_for('admin_add_building') }}" class="admin-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Key Name (e.g. wind_turbine)</label>
+                    <input type="text" name="key_name" required placeholder="wind_turbine">
+                </div>
+                <div class="form-group">
+                    <label>Display Name</label>
+                    <input type="text" name="name" required placeholder="Wind Turbine">
+                </div>
+                <div class="form-group">
+                    <label>Icon (Emoji)</label>
+                    <input type="text" name="icon" value="🌀" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Cost ($)</label>
+                    <input type="number" name="cost" value="8000" min="100" required>
+                </div>
+                <div class="form-group">
+                    <label>Population Bonus</label>
+                    <input type="number" name="population_bonus" value="25" required>
+                </div>
+                <div class="form-group">
+                    <label>Green Bonus</label>
+                    <input type="number" name="green_bonus" value="5" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Pollution Delta</label>
+                    <input type="number" name="pollution_delta" value="-4" required>
+                </div>
+                <div class="form-group">
+                    <label>Energy Delta</label>
+                    <input type="number" name="energy_delta" value="15" required>
+                </div>
+                <div class="form-group">
+                    <label>Water Delta</label>
+                    <input type="number" name="water_delta" value="0" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" name="description" value="Clean renewable energy structure." required>
+            </div>
+            <button type="submit" class="btn btn-neon btn-sm">Add Building</button>
+        </form>
+
+        <h3 class="mt-2">Existing Buildings</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Icon</th>
+                        <th>Name</th>
+                        <th>Cost</th>
+                        <th>Pop</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in buildings %}
+                    <tr>
+                        <td>{{ b.icon }}</td>
+                        <td>{{ b.name }}</td>
+                        <td>${{ "{:,}".format(b.cost) }}</td>
+                        <td>+{{ b.population_bonus }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_delete_building', building_id=b.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Users & Cities -->
+    <section class="glass-card panel-section">
+        <h2>👥 Registered Users</h2>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="badge-role">{{ u.role }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="mt-2">🏙️ Created Cities</h2>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>City</th>
+                        <th>Owner</th>
+                        <th>Pop</th>
+                        <th>Dev</th>
+                        <th>Env</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in cities %}
+                    <tr>
+                        <td><strong>{{ c.city_name }}</strong></td>
+                        <td>{{ c.username }}</td>
+                        <td>{{ "{:,}".format(c.population) }}</td>
+                        <td>{{ c.development_score }}</td>
+                        <td>{{ c.environment_score }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

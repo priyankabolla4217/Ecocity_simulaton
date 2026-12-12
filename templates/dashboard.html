@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}City Simulator – FutureVerse{% endblock %}
+
+{% block content %}
+<div class="dashboard-header glass-card">
+    <div class="city-title-group">
+        <label for="cityNameInput" class="sr-only">City Name</label>
+        <input type="text" id="cityNameInput" class="city-name-input" value="Neo EcoCity" maxlength="50" placeholder="Enter City Name">
+        <span class="year-badge" id="yearBadge">Year: 2026</span>
+    </div>
+
+    <div class="city-controls">
+        {% if user_cities %}
+        <select id="loadCitySelect" class="select-input">
+            <option value="">-- Load Saved City --</option>
+            {% for c in user_cities %}
+                <option value="{{ c.id }}">{{ c.city_name }} (Pop: {{ c.population }}, Score: {{ c.development_score }})</option>
+            {% endfor %}
+        </select>
+        <button id="loadCityBtn" class="btn btn-outline btn-sm">Load</button>
+        {% endif %}
+        <button id="saveCityBtn" class="btn btn-neon btn-sm">💾 Save City</button>
+        <button id="resetCityBtn" class="btn btn-danger btn-sm">🔄 Reset</button>
+    </div>
+</div>
+
+<div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+
+<!-- Top KPI Stats -->
+<section class="stats-grid">
+    <div class="glass-card stat-card">
+        <span class="stat-label">👥 Population</span>
+        <span class="stat-value neon-blue" id="statPopulation">1,000</span>
+    </div>
+    <div class="glass-card stat-card">
+        <span class="stat-label">💰 Budget</span>
+        <span class="stat-value neon-green" id="statBudget">$100,000</span>
+    </div>
+    <div class="glass-card stat-card">
+        <span class="stat-label">🏢 Total Buildings</span>
+        <span class="stat-value" id="statBuildings">0</span>
+    </div>
+    <div class="glass-card stat-card">
+        <span class="stat-label">🌿 Green Coverage</span>
+        <span class="stat-value neon-green" id="statGreen">30%</span>
+    </div>
+    <div class="glass-card stat-card">
+        <span class="stat-label">💨 Pollution Level</span>
+        <span class="stat-value neon-purple" id="statPollution">25%</span>
+    </div>
+    <div class="glass-card stat-card">
+        <span class="stat-label">⭐ Development Score</span>
+        <span class="stat-value neon-blue" id="statDevScore">40</span>
+    </div>
+</section>
+
+<div class="simulator-layout">
+    <!-- Left Column: City Building System & Future Tech -->
+    <div class="sim-col-main">
+        <section class="glass-card panel-section">
+            <div class="panel-header">
+                <h2>🏗️ City Building System</h2>
+                <span class="panel-hint">Click a building to construct it</span>
+            </div>
+            <div class="buildings-grid" id="buildingsGrid">
+                {% for b in buildings %}
+                <button class="building-card"
+                        data-key="{{ b.key_name }}"
+                        data-name="{{ b.name }}"
+                        data-cost="{{ b.cost }}"
+                        data-pop="{{ b.population_bonus }}"
+                        data-green="{{ b.green_bonus }}"
+                        data-pollution="{{ b.pollution_delta }}"
+                        data-energy="{{ b.energy_delta }}"
+                        data-water="{{ b.water_delta }}"
+                        title="{{ b.description }}">
+                    <div class="b-icon">{{ b.icon }}</div>
+                    <div class="b-info">
+                        <strong>{{ b.name }}</strong>
+                        <span class="b-cost">${{ "{:,}".format(b.cost) }}</span>
+                        <span class="b-count">Built: <em id="count-{{ b.key_name }}">0</em></span>
+                    </div>
+                </button>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="glass-card panel-section">
+            <div class="panel-header">
+                <h2>🛸 Future Technologies</h2>
+                <span class="panel-hint">Unlock once to upgrade your city</span>
+            </div>
+            <div class="tech-grid" id="techGrid">
+                {% for t in technologies %}
+                <button class="tech-card"
+                        data-key="{{ t.key }}"
+                        data-name="{{ t.name }}"
+                        data-cost="{{ t.cost }}"
+                        data-effects='{{ t.effects | tojson }}'>
+                    <div class="t-icon">{{ t.icon }}</div>
+                    <div class="t-info">
+                        <strong>{{ t.name }}</strong>
+                        <p>{{ t.desc }}</p>
+                        <span class="t-cost">${{ "{:,}".format(t.cost) }}</span>
+                    </div>
+                    <span class="t-status" id="tech-status-{{ t.key }}">Locked</span>
+                </button>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <!-- Right Column: Visual City Grid, Environment & Time Simulator -->
+    <div class="sim-col-side">
+        <section class="glass-card panel-section">
+            <div class="panel-header">
+                <h2>🌆 City Skyline Preview</h2>
+            </div>
+            <div class="city-skyline" id="citySkyline">
+                <p class="empty-skyline">Construct buildings to see your futuristic city grow!</p>
+            </div>
+        </section>
+
+        <section class="glass-card panel-section">
+            <div class="panel-header">
+                <h2>🌍 Environment Simulator</h2>
+            </div>
+            <div class="env-bars">
+                <div class="env-item">
+                    <div class="env-label"><span>Air Pollution</span><span id="envPollutionVal">25%</span></div>
+                    <div class="progress-track"><div class="progress-fill fill-danger" id="envPollutionBar" style="width: 25%"></div></div>
+                </div>
+                <div class="env-item">
+                    <div class="env-label"><span>Green Coverage</span><span id="envGreenVal">30%</span></div>
+                    <div class="progress-track"><div class="progress-fill fill-green" id="envGreenBar" style="width: 30%"></div></div>
+                </div>
+                <div class="env-item">
+                    <div class="env-label"><span>Energy Production</span><span id="envEnergyVal">50%</span></div>
+                    <div class="progress-track"><div class="progress-fill fill-blue" id="envEnergyBar" style="width: 50%"></div></div>
+                </div>
+                <div class="env-item">
+                    <div class="env-label"><span>Water Availability</span><span id="envWaterVal">75%</span></div>
+                    <div class="progress-track"><div class="progress-fill fill-cyan" id="envWaterBar" style="width: 75%"></div></div>
+                </div>
+                <div class="env-item">
+                    <div class="env-label"><span>Environmental Score</span><span id="envScoreVal">70 / 100</span></div>
+                    <div class="progress-track"><div class="progress-fill fill-purple" id="envScoreBar" style="width: 70%"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass-card panel-section">
+            <div class="panel-header">
+                <h2>⏳ Time Simulator</h2>
+            </div>
+            <p class="panel-hint">Select a future year to project city growth:</p>
+            <div class="year-buttons" id="yearButtons">
+                {% for y in years %}
+                <button class="year-btn {% if y == 2026 %}active{% endif %}" data-year="{{ y }}">{{ y }}</button>
+                {% endfor %}
+            </div>
+            <div class="time-projection glass-subcard" id="timeProjection">
+                <strong>2026 Baseline:</strong> Current city state active.
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/simulator.js') }}"></script>
+{% endblock %}
